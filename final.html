@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <link rel="stylesheet" href="style1.css">
+    <link rel="stylesheet" href="style2.css">
+    <link rel="stylesheet" href="style3.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Happy Birthday, Mada!</h1>
+        <p>You cracked every code.</p>
+
+        <button id="openGiftBtn" type="button">Open Your Gift</button>
+
+        <div id="giftReveal" style="display: none; margin-top: 25px; padding: 20px; border: 1px dashed #d2b5ff; border-radius: 10px;">
+            <p style="font-size: 1.4em; margin-bottom: 10px;">Your Birthday Surprise</p>
+            <p>I can't believe you went through all the codes...eventually. Just kidding girl,love u to the moon and back</p>
+            <button type="button" onclick="window.location.href='bonus.html'" style="margin-top: 15px;">
+            Play Bonus Game
+        </button>
+        </div>
+    </div>
+
+    <script>
+        function launchConfetti() {
+            confetti({
+                particleCount: 120,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ["#d2b5ff", "#9b59b6", "#6a0dad", "#ffffff"]
+            });
+        }
+
+        window.addEventListener("load", launchConfetti);
+
+        document.getElementById("openGiftBtn").addEventListener("click", function () {
+            document.getElementById("giftReveal").style.display = "block";
+            this.style.display = "none";
+            launchConfetti();
+        });
+    </script>
+</body>
+</html>

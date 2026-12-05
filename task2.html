@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 2</title>
+    <link rel="stylesheet" href="style1.css">
+    <link rel="stylesheet" href="style2.css">
+    <link rel="stylesheet" href="style3.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Task 2</h1>
+        <p id="taskHint">Catch the button 5 times to unlock the code.</p>
+
+        <div id="arena" style="position: relative; height: 140px; margin: 15px 0;">
+            <button id="dodgeBtn" type="button">Catch me (0/5)</button>
+        </div>
+
+        <input type="text" id="codeInput" placeholder="Your code...">
+        <button id="submitBtn">Check</button>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const dodgeBtn = document.getElementById("dodgeBtn");
+        const taskHint = document.getElementById("taskHint");
+        let dodges = 0;
+
+        dodgeBtn.addEventListener("mouseover", () => {
+            if (dodges >= 5) return;
+            dodges++;
+            dodgeBtn.textContent = `Catch me (${dodges}/5)`;
+            const x = Math.floor(Math.random() * 240) - 120;
+            const y = Math.floor(Math.random() * 80) - 20;
+            dodgeBtn.style.transform = `translate(${x}px, ${y}px)`;
+
+            if (dodges === 5) {
+                dodgeBtn.textContent = "Okay fine, click me!";
+            }
+        });
+
+        dodgeBtn.addEventListener("click", () => {
+            if (dodges >= 5) {
+                taskHint.textContent = "Your code is: BIRTHDAY";
+                dodgeBtn.style.display = "none";
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

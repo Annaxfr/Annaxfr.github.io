@@ -1,0 +1,41 @@
+/* Input */
+input {
+    padding: 10px;
+    border: 2px solid #6a0dad;
+    border-radius: 5px;
+    width: 80%;
+    max-width: 300px;
+    font-size: 16px;
+    margin-top: 10px;
+    background-color: #1e1e1e;
+    color: #d2b5ff;
+    text-shadow: 0 0 5px #9b59b6, 0 0 10px #6a0dad;
+    box-shadow: 0 0 10px #6a0dad;
+    animation: fadeIn 2s ease-in-out;
+}
+
+/* Buttons */
+button {
+    padding: 12px 20px;
+    background-color: #6a0dad;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 1.2em;
+    text-shadow: 0 0 5px #9b59b6;
+    box-shadow: 0 0 10px #9b59b6, 0 0 20px #6a0dad;
+    transition: all 0.3s ease-in-out;
+    animation: fadeIn 2.5s ease-in-out;
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+.shake {
+    animation: shake 0.35s ease-in-out;
+    border-color: #ff6b8b !important;
+}

@@ -1,0 +1,29 @@
+/* Neon title */
+h1 {
+    font-size: 3em;
+    color: #d2b5ff;
+    text-shadow: 0 0 10px #9b59b6, 0 0 20px #6a0dad, 0 0 40px #6a0dad;
+    margin-bottom: 20px;
+}
+
+/* Paragraphs */
+p {
+    font-size: 1.2em;
+    color: #d2b5ff;
+    text-shadow: 0 0 5px #9b59b6, 0 0 10px #6a0dad;
+    margin-bottom: 20px;
+    animation: fadeIn 25 ease-in-out;
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

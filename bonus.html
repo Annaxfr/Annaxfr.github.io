@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonus Arcade</title>
+    <link rel="stylesheet" href="style1.css">
+    <link rel="stylesheet" href="style2.css">
+    <link rel="stylesheet" href="style3.css">
+    <style>
+        .container {
+            margin-top: 35px !important;
+            max-width: 560px !important;
+        }
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 1em;
+        }
+        #gameCanvas {
+            display: block;
+            margin: 10px auto;
+            background: rgba(10, 10, 16, 0.9);
+            border: 2px solid #9b59b6;
+            border-radius: 8px;
+            box-shadow: 0 0 18px rgba(155, 89, 182, 0.5);
+            cursor: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bonus Round!</h1>
+        <p>Because you did so good at finding the codes, here is a little game to entertain you.</p>
+
+        <div id="hud">
+            <span id="scoreDisplay">Score: 0</span>
+            <span id="livesDisplay">Lives: 3</span>
+        </div>
+
+        <canvas id="gameCanvas" width="460" height="320"></canvas>
+
+        <p id="statusMsg" style="min-height: 24px; margin-top: 10px;">Move your mouse (or use Left/Right arrows) to control the paddle.</p>
+        <button id="restartBtn" type="button" style="display: none;">Play Again</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreDisplay = document.getElementById("scoreDisplay");
+        const livesDisplay = document.getElementById("livesDisplay");
+        const statusMsg = document.getElementById("statusMsg");
+        const restartBtn = document.getElementById("restartBtn");
+
+        const rows = 4;
+        const cols = 7;
+        const brickWidth = 54;
+        const brickHeight = 16;
+        const brickPadding = 8;
+        const brickOffsetTop = 28;
+        const brickOffsetLeft = 17;
+
+        let score, lives, ballX, ballY, dx, dy, paddleX, bricks, gameOver, animId;
+        const ballRadius = 7;
+        const paddleHeight = 10;
+        const paddleWidth = 85;
+        let rightPressed = false;
+        let leftPressed = false;
+
+        function initGame() {
+            score = 0;
+            lives = 3;
+            ballX = canvas.width / 2;
+            ballY = canvas.height - 30;
+            dx = 3.2;
+            dy = -3.2;
+            paddleX = (canvas.width - paddleWidth) / 2;
+            gameOver = false;
+
+            scoreDisplay.textContent = "Score: 0";
+            livesDisplay.textContent = "Lives: 3";
+            statusMsg.style.color = "#d2b5ff";
+            statusMsg.textContent = "Smash all the neon bricks!";
+            restartBtn.style.display = "none";
+
+            bricks = [];
+            for (let c = 0; c < cols; c++) {
+                bricks[c] = [];
+                for (let r = 0; r < rows; r++) {
+                    bricks[c][r] = { x: 0, y: 0, alive: true };
+                }
+            }
+
+            cancelAnimationFrame(animId);
+            draw();
+        }
+
+        document.addEventListener("mousemove", (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const relativeX = e.clientX - rect.left;
+            if (relativeX > 0 && relativeX < canvas.width) {
+                paddleX = Math.max(0, Math.min(canvas.width - paddleWidth, relativeX - paddleWidth / 2));
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") rightPressed = true;
+            if (e.key === "ArrowLeft") leftPressed = true;
+        });
+
+        document.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowRight") rightPressed = false;
+            if (e.key === "ArrowLeft") leftPressed = false;
+        });
+
+        restartBtn.addEventListener("click", initGame);
+
+        function collisionDetection() {
+            for (let c = 0; c < cols; c++) {
+                for (let r = 0; r < rows; r++) {
+                    const b = bricks[c][r];
+                    if (b.alive) {
+                        if (ballX > b.x && ballX < b.x + brickWidth && ballY > b.y && ballY < b.y + brickHeight) {
+                            dy = -dy;
+                            b.alive = false;
+                            score += 10;
+                            scoreDisplay.textContent = `Score: ${score}`;
+
+                            if (score === rows * cols * 10) {
+                                gameOver = true;
+                                statusMsg.style.color = "#8aff80";
+                                statusMsg.textContent = "You cleared every brick! Absolute legend.";
+                                restartBtn.style.display = "inline-block";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function draw() {
+            if (gameOver) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw bricks
+            const rowColors = ["#d2b5ff", "#b57edc", "#9b59b6", "#6a0dad"];
+            for (let c = 0; c < cols; c++) {
+                for (let r = 0; r < rows; r++) {
+                    if (bricks[c][r].alive) {
+                        const brickX = c * (brickWidth + brickPadding) + brickOffsetLeft;
+                        const brickY = r * (brickHeight + brickPadding) + brickOffsetTop;
+                        bricks[c][r].x = brickX;
+                        bricks[c][r].y = brickY;
+
+                        ctx.fillStyle = rowColors[r];
+                        ctx.beginPath();
+                        ctx.roundRect(brickX, brickY, brickWidth, brickHeight, 4);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // Draw ball
+            ctx.beginPath();
+            ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.shadowColor = "#d2b5ff";
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Draw paddle
+            ctx.beginPath();
+            ctx.roundRect(paddleX, canvas.height - paddleHeight - 8, paddleWidth, paddleHeight, 5);
+            ctx.fillStyle = "#9b59b6";
+            ctx.fill();
+
+            collisionDetection();
+
+            if (ballX + dx > canvas.width - ballRadius || ballX + dx < ballRadius) dx = -dx;
+            if (ballY + dy < ballRadius) {
+                dy = -dy;
+            } else if (ballY + dy > canvas.height - ballRadius - 8) {
+                if (ballX > paddleX && ballX < paddleX + paddleWidth) {
+                    const hitPoint = (ballX - (paddleX + paddleWidth / 2)) / (paddleWidth / 2);
+                    dx = hitPoint * 4.2;
+                    dy = -Math.abs(dy);
+                } else {
+                    lives--;
+                    livesDisplay.textContent = `Lives: ${lives}`;
+                    if (lives <= 0) {
+                        gameOver = true;
+                        statusMsg.style.color = "#ff6b8b";
+                        statusMsg.textContent = "Game over! Want another shot?";
+                        restartBtn.style.display = "inline-block";
+                        return;
+                    } else {
+                        ballX = canvas.width / 2;
+                        ballY = canvas.height - 30;
+                        dx = 3.2;
+                        dy = -3.2;
+                        paddleX = (canvas.width - paddleWidth) / 2;
+                    }
+                }
+            }
+
+            if (rightPressed && paddleX < canvas.width - paddleWidth) paddleX += 6;
+            if (leftPressed && paddleX > 0) paddleX -= 6;
+
+            ballX += dx;
+            ballY += dy;
+
+            animId = requestAnimationFrame(draw);
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
